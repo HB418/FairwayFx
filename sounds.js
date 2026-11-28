@@ -42,6 +42,16 @@ window.SOUNDS = {
     ]
   },
   pressure: {
-    all: []
+    all: [
+      { name: "Bagpipe & War Drums", file: "High Pressure/BagPipe & War Drums.wav" },
+      { name: "Charge!", file: "High Pressure/Charge!.wav" },
+      { name: "Heartbeat", file: "High Pressure/Heart Beat.wav" },
+      { name: "Kill Bill Ironside Siren", file: "High Pressure/Kill Bill Ironside Siren.wav" },
+      { name: "Mission: Impossible", file: "High Pressure/Mission_ Impossible .wav" },
+      { name: "The Good, the Bad and the Ugly", file: "High Pressure/The Good the Bad and the Ugly.wav" },
+      { name: "War Drums 1", file: "High Pressure/War drums 1.wav" },
+      { name: "War Drums 2", file: "High Pressure/War Drums 2.wav" },
+      { name: "Who Wants to Be a Millionaire", file: "High Pressure/Who Wants to be a Millionaire.wav" }
+    ]
   }
 };

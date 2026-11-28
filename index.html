@@ -223,6 +223,12 @@ main {
 .btn.close { background: transparent; color: var(--muted); border: medium solid var(--line); }
 .btn:disabled { opacity: 35%; box-shadow: none; }
 
+.dl-text { margin: 0; font-size: 4rem; line-height: 140%; color: var(--text); }
+.bar { height: 4rem; border-radius: 100vmax; background: rgb(0 0 0 / 40%); overflow: hidden; }
+.bar span { display: block; height: 100%; width: 0; background: var(--accent); transition: width 200ms; }
+.bar[hidden] { display: none; }
+.actions.two { grid-template-columns: 1fr 1fr; }
+
 .toast {
   position: fixed; z-index: 20; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 6rem);
   transform: translate(-50%, 5rem); opacity: 0; pointer-events: none;
@@ -278,6 +284,18 @@ main {
       <button class="btn play" id="playBtn" type="button" disabled>Play</button>
       <button class="btn stop" id="stopBtn" type="button" disabled>Stop</button>
       <button class="btn close" id="closeBtn" type="button">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="dl" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dlTitle">
+    <div class="sheet-head"><h2 id="dlTitle">Download clips?</h2></div>
+    <p class="dl-text" id="dlText"></p>
+    <div class="bar" id="dlBar" hidden><span></span></div>
+    <div class="actions two">
+      <button class="btn play" id="dlGo" type="button">Download</button>
+      <button class="btn close" id="dlLater" type="button">Not now</button>
     </div>
   </div>
 </div>
@@ -358,7 +376,6 @@ main {
   ];
 
   var CACHE = 'st-cache';
-  var SHELL = ['./', 'index.html', 'sounds.js', 'background.jpg', 'concrete.jpg', 'logo.jpg', 'luckiest-guy.woff2', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
   var FLIGHT_MS = 600;
 
   var $ = function (id) { return document.getElementById(id); };
@@ -571,8 +588,8 @@ main {
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
 
   /* ---------- Offline cache ---------- */
-  function allFiles() {
-    var files = SHELL.slice();
+  function clipFiles() {
+    var files = [];
     var S = window.SOUNDS || {};
     Object.keys(S).forEach(function (g) {
       Object.keys(S[g]).forEach(function (k) {
@@ -582,24 +599,78 @@ main {
     return files;
   }
 
-  function precache(onlyMissing) {
-    if (!('caches' in window)) return Promise.resolve();
+  /* ---------- Offline download prompt ---------- */
+  var dl = $('dl'), dlGo = $('dlGo'), dlLater = $('dlLater'), dlText = $('dlText'), dlBar = $('dlBar');
+  function getFlag() { try { return localStorage.getItem('st-offline'); } catch (e) { return null; } }
+  function setFlag(v) { try { localStorage.setItem('st-offline', v); } catch (e) {} }
+  function showDl(on) {
+    if (on) { dl.hidden = false; requestAnimationFrame(function () { dl.classList.add('open'); }); }
+    else { dl.classList.remove('open'); setTimeout(function () { dl.hidden = true; }, 300); }
+  }
+  function megabytes(n) { return Math.max(1, Math.round(n / 1048576)); }
+
+  function missingClips() {
+    if (!('caches' in window)) return Promise.resolve([]);
     return caches.open(CACHE).then(function (cache) {
-      return Promise.all(allFiles().map(function (f) {
-        var have = onlyMissing ? cache.match(f) : Promise.resolve(null);
-        return have.then(function (hit) {
-          if (hit) return;
-          return fetch(f, { cache: 'reload' }).then(function (r) {
-            if (r.ok) return cache.put(f, r);
-          });
-        }).catch(function () {});
-      }));
+      return Promise.all(clipFiles().map(function (f) {
+        return cache.match(f).then(function (hit) { return hit ? null : f; });
+      })).then(function (list) { return list.filter(Boolean); });
     });
+  }
+
+  function sizeOf(files) {
+    return Promise.all(files.map(function (f) {
+      return fetch(f, { method: 'HEAD' }).then(function (r) {
+        return r.ok ? Number(r.headers.get('content-length')) || 0 : 0;
+      }).catch(function () { return 0; });
+    })).then(function (sizes) { return sizes.reduce(function (a, b) { return a + b; }, 0); });
+  }
+
+  function downloadAll(files, onStep) {
+    return caches.open(CACHE).then(function (cache) {
+      var i = 0, done = 0, failed = 0;
+      function worker() {
+        if (i >= files.length) return Promise.resolve();
+        var f = files[i++];
+        return fetch(f, { cache: 'reload' }).then(function (r) {
+          if (!r.ok) throw new Error('bad');
+          return cache.put(f, r);
+        }).catch(function () { failed++; }).then(function () { onStep(++done, files.length); return worker(); });
+      }
+      return Promise.all([worker(), worker(), worker()]).then(function () { return failed; });
+    });
+  }
+
+  function offlinePrompt() {
+    if (getFlag() === 'skip') return;
+    missingClips().then(function (files) {
+      if (!files.length) return;
+      return sizeOf(files).then(function (bytes) {
+        var onCell = navigator.connection && navigator.connection.type === 'cellular';
+        dlText.textContent = 'Save all the clips on your phone so they play without a signal on the course. ' +
+          (bytes ? 'The download is about ' + megabytes(bytes) + ' MB. ' : 'It is a large download. ') +
+          'We recommend doing it on home Wi-Fi so it does not use your mobile data.' +
+          (onCell ? ' You appear to be on mobile data right now.' : '');
+        dlGo.onclick = function () {
+          dlGo.disabled = true; dlLater.disabled = true;
+          dlGo.textContent = 'Downloading...';
+          dlBar.hidden = false;
+          var bar = dlBar.firstElementChild;
+          downloadAll(files, function (n, total) { bar.style.width = (100 * n / total) + '%'; }).then(function (failed) {
+            dlGo.disabled = false; dlLater.disabled = false; dlGo.textContent = 'Download'; dlBar.hidden = true;
+            showDl(false);
+            toast(failed ? failed + ' clips did not download. Try again on Wi-Fi.' : 'Clips saved for offline use');
+          });
+        };
+        dlLater.onclick = function () { setFlag('skip'); showDl(false); };
+        showDl(true);
+      });
+    }).catch(function () {});
   }
 
   buildMenu();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
-  precache(true);
+  offlinePrompt();
 })();
 </script>
 </body>
