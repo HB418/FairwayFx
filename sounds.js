@@ -1,7 +1,18 @@
 // Add clips here. "file" is the path inside the sounds folder.
 window.SOUNDS = {
   walkups: {
-    positive: [],
+    positive: [
+      { name: "2001: A Space Odyssey", file: "Walkups Good/2001_ A Space Odyssey.wav" },
+      { name: "Chariots of Fire", file: "Walkups Good/Chariots of Fire.wav" },
+      { name: "Chicago Bulls Theme", file: "Walkups Good/Chicago Bulls Theme.wav" },
+      { name: "Fanfare for the Common Man", file: "Walkups Good/Fanfare for the Common Man .wav" },
+      { name: "Indiana Jones Theme", file: "Walkups Good/Indiana Jones Theme.wav" },
+      { name: "O Fortuna - Carmina Burana", file: "Walkups Good/O Fortuna - Carmina Burana.wav" },
+      { name: "Rocky Theme", file: "Walkups Good/Rocky Theme.wav" },
+      { name: "Stone Cold", file: "Walkups Good/Stone Cold.wav" },
+      { name: "Superman Theme", file: "Walkups Good/Superman Theme.wav" },
+      { name: "Top Gun Theme", file: "Walkups Good/Top Gun Theme.wav" }
+    ],
     negative: []
   },
   teeshots: {
