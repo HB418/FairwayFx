@@ -13,7 +13,15 @@ window.SOUNDS = {
       { name: "Superman Theme", file: "Walkups Good/Superman Theme.wav" },
       { name: "Top Gun Theme", file: "Walkups Good/Top Gun Theme.wav" }
     ],
-    negative: []
+    negative: [
+      { name: "Benny Hill Theme", file: "Walkups Bad/Benny Hill Theme.wav" },
+      { name: "Curb Your Enthusiasm Theme", file: "Walkups Bad/Curb Your Enthusiasm Theme.wav" },
+      { name: "Entrance of the Gladiators", file: "Walkups Bad/Entrance of the Gladiators.wav" },
+      { name: "Jaws Theme", file: "Walkups Bad/Jaws Theme.wav" },
+      { name: "Jeopardy Theme", file: "Walkups Bad/Jeapordy Theme.wav" },
+      { name: "Taps", file: "Walkups Bad/Taps.wav" },
+      { name: "The Imperial March", file: "Walkups Bad/The Imperial March.wav" }
+    ]
   },
   teeshots: {
     positive: [

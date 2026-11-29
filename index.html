@@ -195,7 +195,7 @@ main {
 }
 .clip {
   flex: none; min-height: 17rem;
-  display: flex; align-items: center; justify-content: space-between; gap: 3rem;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 3rem;
   padding: 0 5rem; text-align: left;
   font-size: 4rem; font-weight: 700;
   background: var(--sheet-2);
@@ -203,8 +203,14 @@ main {
 }
 .clip:active { background: var(--line); }
 .clip[aria-pressed="true"] { border-color: var(--tone); background: rgb(0 0 0 / 35%); }
+.clip .name { flex: 1 1 0; min-width: 0; }
+.clip.playing { padding-top: 4rem; padding-bottom: 4rem; }
+.clip .prog { display: none; order: 3; flex: 0 0 100%; }
+.clip.playing .prog { display: block; }
+.prog canvas { display: block; width: 100%; height: 9rem; }
+.prog .times { display: flex; justify-content: space-between; font-size: 3rem; font-weight: 600; color: var(--muted); }
 .clip.playing::after {
-  content: ""; flex: none; width: 4rem; height: 4rem; border-radius: 50%;
+  order: 2; content: ""; flex: none; width: 4rem; height: 4rem; border-radius: 50%;
   background: var(--tone); animation: pulse 1000ms ease-in-out infinite;
 }
 @keyframes pulse { 50% { opacity: 25%; } }
@@ -422,12 +428,66 @@ main {
     clipsEl.querySelectorAll('.clip').forEach(function (c) {
       c.classList.toggle('playing', !!on && src === 'sounds/' + c.getAttribute('data-file'));
     });
+    if (on && !raf) raf = requestAnimationFrame(tick);
   }
   function stopAudio() {
     audio.pause();
     try { audio.currentTime = 0; } catch (e) {}
     setPlaying(false);
   }
+  /* ---------- Progress bar: the part already played is a wavy line ---------- */
+  var raf = 0;
+  var reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function fmt(t) {
+    if (!isFinite(t) || t < 0) t = 0;
+    var m = Math.floor(t / 60), sec = Math.floor(t % 60);
+    return m + ':' + (sec < 10 ? '0' : '') + sec;
+  }
+  function drawProgress(c) {
+    var cv = c.querySelector('canvas');
+    var u = parseFloat(getComputedStyle(document.documentElement).fontSize) || 4;
+    var dpr = window.devicePixelRatio || 1;
+    var W = cv.clientWidth, H = cv.clientHeight;
+    if (!W || !H) return;
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    }
+    var g = cv.getContext('2d');
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, W, H);
+    var dur = audio.duration, cur = audio.currentTime;
+    var frac = dur && isFinite(dur) ? Math.min(1, cur / dur) : 0;
+    var amp = 1.5 * u, pad = 2 * u, mid = H / 2, x0 = pad, x1 = W - pad;
+    var xp = x0 + (x1 - x0) * frac;
+    var tone = getComputedStyle(c).getPropertyValue('--tone').trim() || '#f2a33a';
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    g.strokeStyle = 'rgba(246,243,232,0.28)'; g.lineWidth = 1.2 * u;
+    g.beginPath(); g.moveTo(xp, mid); g.lineTo(x1, mid); g.stroke();
+    var phase = reduceMotion ? 0 : performance.now() / 250;
+    var wl = 8 * u;
+    g.strokeStyle = tone; g.lineWidth = 1.6 * u;
+    g.beginPath();
+    for (var x = x0; x <= xp; x += 2) {
+      var ramp = Math.min(1, (x - x0) / (3 * u));        // flat at the very start
+      var y = mid + amp * ramp * Math.sin((x - x0) / wl * 2 * Math.PI - phase);
+      if (x === x0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.stroke();
+    g.fillStyle = '#f6f3e8';
+    var hw = 1.4 * u, hh = 6 * u;
+    g.beginPath();
+    if (g.roundRect) g.roundRect(xp - hw / 2, mid - hh / 2, hw, hh, hw / 2); else g.rect(xp - hw / 2, mid - hh / 2, hw, hh);
+    g.fill();
+    c.querySelector('.tcur').textContent = fmt(cur);
+    c.querySelector('.tlen').textContent = fmt(dur);
+  }
+  function tick() {
+    var c = clipsEl.querySelector('.clip.playing');
+    if (!c) { raf = 0; return; }
+    drawProgress(c);
+    raf = requestAnimationFrame(tick);
+  }
+
   audio.addEventListener('playing', function () { setPlaying(true); });
   audio.addEventListener('ended', function () { setPlaying(false); });
   audio.addEventListener('pause', function () { setPlaying(false); });
@@ -449,7 +509,15 @@ main {
     var items = itemsFor(current);
     if (!items.length) { clipsEl.appendChild(el('div', 'empty', 'No clips added yet.')); return; }
     items.forEach(function (it) {
-      var b = el('button', 'clip', it.name);
+      var b = el('button', 'clip');
+      b.appendChild(el('span', 'name', it.name));
+      var prog = el('div', 'prog');
+      prog.appendChild(document.createElement('canvas'));
+      var times = el('div', 'times');
+      times.appendChild(el('span', 'tcur', '0:00'));
+      times.appendChild(el('span', 'tlen', '0:00'));
+      prog.appendChild(times);
+      b.appendChild(prog);
       b.type = 'button';
       b.setAttribute('aria-pressed', 'false');
       b.setAttribute('data-file', it.file);
