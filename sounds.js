@@ -18,7 +18,7 @@ window.SOUNDS = {
       { name: "Curb Your Enthusiasm Theme", file: "Walkups Bad/Curb Your Enthusiasm Theme.wav" },
       { name: "Entrance of the Gladiators", file: "Walkups Bad/Entrance of the Gladiators.wav" },
       { name: "Jaws Theme", file: "Walkups Bad/Jaws Theme.wav" },
-      { name: "Jeopardy Theme", file: "Walkups Bad/Jeapordy Theme.wav" },
+      { name: "Jeopardy Theme", file: "Walkups Bad/Jeopardy Theme.wav" },
       { name: "Taps", file: "Walkups Bad/Taps.wav" },
       { name: "The Imperial March", file: "Walkups Bad/The Imperial March.wav" }
     ]
@@ -52,7 +52,7 @@ window.SOUNDS = {
       { name: "Pinball Wizard (Short)", file: "Bad Throws/Pinball Wizard Short.wav" },
       { name: "The Price Is Right Loser", file: "Bad Throws/Price is Right Loser.wav" },
       { name: "Ricochet", file: "Bad Throws/Ricochet.wav" },
-      { name: "Sad Trombone", file: "Bad Throws/Sad Trumbone.wav" },
+      { name: "Sad Trombone", file: "Bad Throws/Sad Trombone.wav" },
       { name: "Timber (Pitbull & Ke$ha)", file: "Bad Throws/Timber - PitBull Ke$ha.wav" },
       { name: "Water Splash", file: "Bad Throws/Water Splash.wav" },
       { name: "Windows Shutdown", file: "Bad Throws/Windows Shutdown.wav" },
@@ -66,7 +66,7 @@ window.SOUNDS = {
       { name: "Charge!", file: "High Pressure/Charge!.wav" },
       { name: "Heartbeat", file: "High Pressure/Heart Beat.wav" },
       { name: "Kill Bill Ironside Siren", file: "High Pressure/Kill Bill Ironside Siren.wav" },
-      { name: "Mission: Impossible", file: "High Pressure/Mission_ Impossible .wav" },
+      { name: "Mission: Impossible", file: "High Pressure/Mission Impossible.wav" },
       { name: "The Good, the Bad and the Ugly", file: "High Pressure/The Good the Bad and the Ugly.wav" },
       { name: "War Drums 1", file: "High Pressure/War drums 1.wav" },
       { name: "War Drums 2", file: "High Pressure/War Drums 2.wav" },
