@@ -2,12 +2,15 @@
 window.SOUNDS = {
   walkups: {
     positive: [
-      { name: "2001: A Space Odyssey", file: "Walkups Good/2001_ A Space Odyssey.wav" },
-      { name: "Chariots of Fire", file: "Walkups Good/Chariots of Fire.wav" },
+      { name: "2001: A Space Odyssey (Long)", file: "Walkups Good/2001_ A Space Odyssey (Long).wav" },
+      { name: "2001: A Space Odyssey (Short)", file: "Walkups Good/2001_ A Space Odyssey (Short).wav" },
+      { name: "Chariots of Fire (Long)", file: "Walkups Good/Chariots of Fire (Long).wav" },
+      { name: "Chariots of Fire (Short)", file: "Walkups Good/Chariots of Fire (Short).wav" },
       { name: "Chicago Bulls Theme", file: "Walkups Good/Chicago Bulls Theme.wav" },
       { name: "Fanfare for the Common Man", file: "Walkups Good/Fanfare for the Common Man.wav" },
       { name: "Indiana Jones Theme", file: "Walkups Good/Indiana Jones Theme.wav" },
-      { name: "O Fortuna - Carmina Burana", file: "Walkups Good/O Fortuna - Carmina Burana.wav" },
+      { name: "O Fortuna - Carmina Burana (Long)", file: "Walkups Good/O Fortuna (Long).wav" },
+      { name: "O Fortuna - Carmina Burana (Short)", file: "Walkups Good/O Fortuna (Short).wav" },
       { name: "Rocky Theme", file: "Walkups Good/Rocky Theme.wav" },
       { name: "Stone Cold", file: "Walkups Good/Stone Cold.wav" },
       { name: "Superman Theme", file: "Walkups Good/Superman Theme.wav" },
