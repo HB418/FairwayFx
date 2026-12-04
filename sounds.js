@@ -18,8 +18,10 @@ window.SOUNDS = {
       { name: "Curb Your Enthusiasm Theme", file: "Walkups Bad/Curb Your Enthusiasm Theme.wav" },
       { name: "Entrance of the Gladiators", file: "Walkups Bad/Entrance of the Gladiators.wav" },
       { name: "Jaws Theme", file: "Walkups Bad/Jaws Theme.wav" },
-      { name: "Jeopardy Theme", file: "Walkups Bad/Jeopardy Theme.wav" },
-      { name: "Taps", file: "Walkups Bad/Taps.wav" },
+      { name: "Jeopardy Theme (Long)", file: "Walkups Bad/Jeopardy Theme (Long).wav" },
+      { name: "Jeopardy Theme (Short)", file: "Walkups Bad/Jeopardy Theme (Short).wav" },
+      { name: "Taps (Long)", file: "Walkups Bad/Taps (Long).wav" },
+      { name: "Taps (Short)", file: "Walkups Bad/Taps (Short).wav" },
       { name: "The Imperial March", file: "Walkups Bad/The Imperial March.wav" }
     ]
   },
