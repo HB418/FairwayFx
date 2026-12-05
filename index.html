@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Screamin' Chainz</title>
+<title>Screamin' Tees</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -28,10 +28,9 @@
   --c2: #f2a33a;   /* Walk-Ups tee pad + basket */
   --c3: #4aa3df;   /* High Pressure tee pad + basket */
 }
-/* The whole layout is 100rem wide. 1rem is 1% of the screen width on phones,
-   then it stops growing so tablets and desktops show a centered phone-width column. */
-html { font-size: 1vw; }
-@media (min-width: 40em) { html { font-size: 40%; } }
+/* 1rem = 4 units. Root scales with the screen width, capped on wide screens. */
+html { font-size: max(1vw, 25%); }
+@media (min-width: 30em) { html { font-size: 30%; } }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; }
@@ -42,7 +41,7 @@ body {
   color: var(--text);
   display: flex;
   flex-direction: column;
-  height: 100dvh; overflow: hidden;
+  min-height: 100dvh;
   -webkit-text-size-adjust: 100%;
 }
 /* Lawn background */
@@ -58,45 +57,48 @@ button:disabled { cursor: default; }
 button:focus-visible { outline: medium solid var(--accent); outline-offset: 1rem; }
 
 /* Header */
-@font-face { font-family: 'Luckiest Guy'; src: url('luckiest-guy.woff2') format('woff2'); font-weight: 400; font-display: swap; }
 .top {
-  margin: 0;
-  padding: calc(env(safe-area-inset-top) + 6rem) max(5rem, calc((100% - 100rem) / 2 + 5rem)) 3rem;
-  display: flex; flex: none; flex-direction: column; align-items: stretch; gap: 2rem;
-  background: #254001;
-  border-bottom: 1rem solid #0f1f00;
-  box-shadow: 0 4rem 8rem rgb(0 0 0 / 55%);
+  padding: calc(env(safe-area-inset-top) + 6rem) 6rem 2rem;
+  display: flex; align-items: center; justify-content: center; gap: 4rem;
 }
-.top h1 {
-  margin: 0; padding-left: 1rem; text-align: center; text-wrap: balance;
-  font-family: 'Luckiest Guy', 'Arial Black', sans-serif;
-  font-size: 6rem; line-height: 100%; font-weight: 400; text-transform: uppercase;
-  letter-spacing: 1rem; color: var(--text);
-  text-shadow: 0 1rem 0 #000, 0 2rem 4rem rgb(0 0 0 / 50%);
+.top svg { width: 14rem; height: 14rem; flex: none; filter: drop-shadow(0 1rem 3rem rgb(0 0 0 / 50%)); }
+.top h1 { margin: 0; font-size: 8rem; line-height: 110%; font-weight: 800; text-shadow: 0 1rem 4rem rgb(0 0 0 / 60%); }
+.top p { margin: 1rem 0 0; font-size: 3rem; color: var(--muted); text-transform: uppercase; text-shadow: 0 1rem 3rem rgb(0 0 0 / 60%); }
+
+/* Update banner */
+.update {
+  display: none;
+  margin: 2rem 6rem 0;
+  background: var(--sheet);
+  border: thin solid var(--line);
+  border-radius: 5rem;
+  padding: 4rem 5rem;
+  font-size: 4rem;
 }
-.top .line2 { display: flex; align-items: center; justify-content: center; gap: 4rem; }
-.top img { width: 20rem; height: 20rem; flex: none; }
-.top p {
-  margin: 0; min-width: 0; font-size: 4rem; line-height: 140%; font-weight: 600; text-transform: uppercase;
-  letter-spacing: 1rem; color: var(--text);
+.update.show { display: block; }
+.update strong { display: block; margin-bottom: 1rem; color: var(--accent); }
+.update ul { margin: 0 0 3rem; padding-left: 5rem; }
+.update button {
+  font-weight: 700; color: var(--ink); background: var(--accent);
+  border: 0; border-radius: 100vmax; padding: 3rem 5rem; min-height: 12rem;
 }
 
 /* Home: three tee pad - label - basket rows */
 main {
-  flex: 1; min-height: 0;
+  flex: 1;
   width: 100%;
-  max-width: 100rem;
+  max-width: 120rem;
   margin: 0 auto;
   padding: 2rem 4rem calc(env(safe-area-inset-bottom) + 3rem);
   display: flex;
   flex-direction: column;
   gap: 3rem;
 }
-.menu { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 2rem; }
+.menu { flex: 1; display: flex; flex-direction: column; gap: 2rem; }
 .row {
   position: relative;
-  flex: 1; min-height: 0; max-height: 44rem;
-  display: grid; grid-template-columns: 28rem minmax(0, 1fr) 22rem; grid-template-rows: minmax(0, 1fr); align-items: center; gap: 2rem;
+  flex: 1; min-height: 38rem;
+  display: grid; grid-template-columns: 24rem minmax(0, 1fr) 24rem; align-items: center; gap: 2rem;
   padding: 0 2rem;
   background: none; border: 0;
   transition: transform 100ms;
@@ -106,13 +108,12 @@ main {
 .row:nth-child(2) { --c: var(--c2); }
 .row:nth-child(3) { --c: var(--c3); }
 .pad, .basket { display: block; filter: drop-shadow(0 3rem 4rem rgb(0 0 0 / 45%)); }
-.pad { justify-self: start; align-self: center; width: 28rem; max-height: 100%; aspect-ratio: 160 / 100; }
-.basket { justify-self: end; align-self: stretch; width: 22rem; min-height: 0; max-height: 34rem; display: flex; justify-content: flex-end; transform-origin: 50% 100%; }
-.pad svg { display: block; width: 100%; height: 100%; }
-.basket svg { display: block; height: 100%; width: auto; max-width: 100%; }
+.pad { justify-self: start; width: 22rem; }
+.basket { justify-self: end; width: 22rem; transform-origin: 50% 100%; }
+.pad svg, .basket svg { display: block; width: 100%; height: auto; }
 .label {
   justify-self: center; text-align: center;
-  font-size: 6rem; font-weight: 800; line-height: 110%;
+  font-size: 7rem; font-weight: 800; line-height: 110%;
   text-shadow: 0 1rem 1rem rgb(0 0 0 / 50%), 0 2rem 6rem rgb(0 0 0 / 60%);
 }
 .disc {
@@ -120,8 +121,7 @@ main {
   width: 9rem; height: 9rem; opacity: 0; pointer-events: none;
 }
 .disc svg { display: block; width: 100%; height: 100%; filter: drop-shadow(0 2rem 2rem rgb(0 0 0 / 45%)); }
-
-@media (max-height: 34em) { .top .line2 { display: none; } .top { padding-bottom: 2rem; } }
+footer { text-align: center; font-size: 3rem; color: var(--muted); padding: 1rem 0 2rem; text-shadow: 0 1rem 3rem rgb(0 0 0 / 60%); }
 
 /* Popup */
 .modal {
@@ -134,7 +134,7 @@ main {
 .modal.open { background: rgb(0 0 0 / 60%); backdrop-filter: blur(2rem); }
 .sheet {
   --tone: var(--accent);
-  width: 100%; max-width: 100rem; max-height: 92dvh;
+  width: 100%; max-width: 120rem; max-height: 92dvh;
   display: flex; flex-direction: column; gap: 5rem;
   padding: 6rem 6rem calc(env(safe-area-inset-bottom) + 6rem);
   background: var(--sheet);
@@ -195,7 +195,7 @@ main {
 }
 .clip {
   flex: none; min-height: 17rem;
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 3rem;
+  display: flex; align-items: center; justify-content: space-between; gap: 3rem;
   padding: 0 5rem; text-align: left;
   font-size: 4rem; font-weight: 700;
   background: var(--sheet-2);
@@ -203,14 +203,8 @@ main {
 }
 .clip:active { background: var(--line); }
 .clip[aria-pressed="true"] { border-color: var(--tone); background: rgb(0 0 0 / 35%); }
-.clip .name { flex: 1 1 0; min-width: 0; }
-.clip.playing { padding-top: 4rem; padding-bottom: 4rem; }
-.clip .prog { display: none; order: 3; flex: 0 0 100%; }
-.clip.playing .prog { display: block; }
-.prog canvas { display: block; width: 100%; height: 9rem; }
-.prog .times { display: flex; justify-content: space-between; font-size: 3rem; font-weight: 600; color: var(--muted); }
 .clip.playing::after {
-  order: 2; content: ""; flex: none; width: 4rem; height: 4rem; border-radius: 50%;
+  content: ""; flex: none; width: 4rem; height: 4rem; border-radius: 50%;
   background: var(--tone); animation: pulse 1000ms ease-in-out infinite;
 }
 @keyframes pulse { 50% { opacity: 25%; } }
@@ -229,12 +223,6 @@ main {
 .btn.close { background: transparent; color: var(--muted); border: medium solid var(--line); }
 .btn:disabled { opacity: 35%; box-shadow: none; }
 
-.dl-text { margin: 0; font-size: 4rem; line-height: 140%; color: var(--text); }
-.bar { height: 4rem; border-radius: 100vmax; background: rgb(0 0 0 / 40%); overflow: hidden; }
-.bar span { display: block; height: 100%; width: 0; background: var(--accent); transition: width 200ms; }
-.bar[hidden] { display: none; }
-.actions.two { grid-template-columns: 1fr 1fr; }
-
 .toast {
   position: fixed; z-index: 20; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 6rem);
   transform: translate(-50%, 5rem); opacity: 0; pointer-events: none;
@@ -252,26 +240,28 @@ main {
 </head>
 <body>
 
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <defs>
-    <filter id="wood" x="0" y="0" width="100%" height="100%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.02 0.6" numOctaves="3" seed="5" result="n"/>
-      <feColorMatrix in="n" type="matrix" values="1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 1" result="g"/>
-      <feComposite in="g" in2="SourceAlpha" operator="in"/>
-    </filter>
-  </defs>
-</svg>
-
 <header class="top">
-  <h1>Screamin' Chainz</h1>
-  <div class="line2">
-    <img src="logo.jpg" alt="" width="360" height="360">
-    <p>Trash Talking<br>Soundboard</p>
+  <svg viewBox="0 0 120 120" aria-hidden="true">
+    <circle cx="60" cy="60" r="56" fill="#17261b"/>
+    <circle cx="60" cy="60" r="36" fill="none" style="stroke:var(--accent)" stroke-width="8"/>
+    <circle cx="60" cy="60" r="17" fill="none" stroke="#f6f3e8" stroke-width="6"/>
+    <circle cx="60" cy="60" r="4" fill="#f6f3e8"/>
+  </svg>
+  <div>
+    <h1>Screamin' Tees</h1>
+    <p>Soundboard</p>
   </div>
 </header>
 
+<div class="update" id="update" role="status">
+  <strong id="updateTitle">Update available</strong>
+  <ul id="updateList"></ul>
+  <button id="updateBtn" type="button">Update now</button>
+</div>
+
 <main>
   <nav class="menu" id="menu" aria-label="Sound categories"></nav>
+  <footer id="ver"></footer>
 </main>
 
 <div class="modal" id="modal" hidden>
@@ -294,62 +284,39 @@ main {
   </div>
 </div>
 
-<div class="modal" id="dl" hidden>
-  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dlTitle">
-    <div class="sheet-head"><h2 id="dlTitle">Download clips?</h2></div>
-    <p class="dl-text" id="dlText"></p>
-    <div class="bar" id="dlBar" hidden><span></span></div>
-    <div class="actions two">
-      <button class="btn play" id="dlGo" type="button">Download</button>
-      <button class="btn close" id="dlLater" type="button">Not now</button>
-    </div>
-  </div>
-</div>
-
 <div class="toast" id="toast" role="status"></div>
 
 <template id="padArt">
-  <svg viewBox="0 0 160 100" aria-hidden="true">
-    <rect x="2" y="14" width="156" height="84" rx="2" fill="#35240f"/>
-    <path fill-rule="evenodd" fill="#7a5632" d="M2 8H158V92H2Z M11 17V83H149V17Z"/>
-    <path fill-rule="evenodd" d="M2 8H158V92H2Z M11 17V83H149V17Z" filter="url(#wood)" opacity="40%"/>
-    <image href="concrete.jpg" x="11" y="17" width="138" height="66" preserveAspectRatio="xMidYMid slice"/>
-    <rect x="135" y="17" width="12" height="66" style="fill:var(--c);mix-blend-mode:multiply" opacity="90%"/>
-    <rect x="11" y="17" width="138" height="66" fill="none" stroke="#000" stroke-width="3" opacity="35%"/>
-    <path d="M2 17H11 M149 17H158 M2 83H11 M149 83H158" stroke="#2a1b0a" stroke-width="1.5" fill="none"/>
-    <circle cx="6" cy="12" r="1.5" fill="#2a1b0a"/><circle cx="154" cy="12" r="1.5" fill="#2a1b0a"/>
-    <circle cx="6" cy="88" r="1.5" fill="#2a1b0a"/><circle cx="154" cy="88" r="1.5" fill="#2a1b0a"/>
+  <svg viewBox="0 0 96 120" aria-hidden="true">
+    <rect x="4" y="14" width="88" height="104" rx="10" fill="#6f6a5d"/>
+    <rect x="4" y="6" width="88" height="104" rx="10" fill="#b9b4a6"/>
+    <rect x="12" y="14" width="72" height="88" rx="6" fill="#cbc7ba"/>
+    <rect x="12" y="14" width="72" height="12" rx="6" style="fill:var(--c)"/>
+    <circle cx="28" cy="48" r="2" fill="#a7a295"/>
+    <circle cx="60" cy="56" r="2" fill="#a7a295"/>
+    <circle cx="40" cy="78" r="2" fill="#a7a295"/>
+    <circle cx="70" cy="88" r="2" fill="#a7a295"/>
+    <circle cx="22" cy="92" r="2" fill="#a7a295"/>
   </svg>
 </template>
 
 <template id="basketArt">
   <svg viewBox="0 0 96 150" aria-hidden="true">
-    <ellipse cx="48" cy="144" rx="30" ry="5" fill="none" stroke="#000" stroke-width="3" opacity="25%"/>
-    <ellipse cx="48" cy="141" rx="30" ry="5" fill="none" stroke="#7b828b" stroke-width="2"/>
-    <path d="M48 138L24 144M48 138L72 144M48 138L48 146" stroke="#7b828b" stroke-width="1.5" fill="none"/>
-    <rect x="45" y="30" width="6" height="110" fill="#8d939b"/>
-    <rect x="45" y="30" width="2" height="110" fill="#b3b9c1"/>
-    <path d="M14 94A34 8 0 0 1 82 94" fill="none" stroke="#6b727a" stroke-width="1.5"/>
-    <path d="M18 94L24 106M30 90L33 103M40 88L41 102M56 88L55 102M66 90L63 103M78 94L72 106" stroke="#6b727a" stroke-width="1.5" fill="none"/>
-    <ellipse cx="48" cy="106" rx="24" ry="6" fill="none" stroke="#6b727a" stroke-width="1.5"/>
-    <g stroke="#dfe3e8" stroke-width="2.2" stroke-dasharray="3 2" fill="none">
-      <path d="M12.0 22Q13.8 62 37.0 98"/>
-      <path d="M19.2 22Q20.6 62 39.2 98"/>
-      <path d="M26.4 22Q27.5 62 41.4 98"/>
-      <path d="M33.6 22Q34.3 62 43.6 98"/>
-      <path d="M40.8 22Q41.2 62 45.8 98"/>
-      <path d="M48.0 22Q48.0 62 48.0 98"/>
-      <path d="M55.2 22Q54.8 62 50.2 98"/>
-      <path d="M62.4 22Q61.7 62 52.4 98"/>
-      <path d="M69.6 22Q68.5 62 54.6 98"/>
-      <path d="M76.8 22Q75.4 62 56.8 98"/>
-      <path d="M84.0 22Q82.2 62 59.0 98"/>
+    <ellipse cx="48" cy="144" rx="14" ry="4" fill="#000" opacity="25%"/>
+    <rect x="45" y="30" width="6" height="112" fill="#8d939b"/>
+    <ellipse cx="48" cy="96" rx="36" ry="10" fill="#5d636b"/>
+    <ellipse cx="48" cy="92" rx="36" ry="10" fill="#7b828b"/>
+    <ellipse cx="48" cy="92" rx="28" ry="7" fill="#4a5058"/>
+    <g stroke="#dfe3e8" stroke-width="2" stroke-dasharray="4 3" fill="none">
+      <line x1="14" y1="22" x2="24" y2="90"/>
+      <line x1="26" y1="22" x2="32" y2="92"/>
+      <line x1="38" y1="22" x2="40" y2="94"/>
+      <line x1="48" y1="22" x2="48" y2="94"/>
+      <line x1="58" y1="22" x2="56" y2="94"/>
+      <line x1="70" y1="22" x2="64" y2="92"/>
+      <line x1="82" y1="22" x2="72" y2="90"/>
     </g>
-    <ellipse cx="48" cy="96" rx="36" ry="9" fill="none" stroke="#9aa1aa" stroke-width="2"/>
-    <ellipse cx="48" cy="100" rx="36" ry="9" fill="none" stroke="#000" stroke-width="1.5" opacity="20%"/>
-    <path d="M12 96L18 108M24 102L28 112M38 105L40 114M58 105L56 114M72 102L68 112M84 96L78 108" stroke="#9aa1aa" stroke-width="1.8" fill="none"/>
-    <path d="M18 108Q48 122 78 108" fill="none" stroke="#9aa1aa" stroke-width="1.8"/>
-    <ellipse cx="48" cy="24" rx="36" ry="10" fill="none" stroke="#000" stroke-width="7" opacity="25%"/>
+    <ellipse cx="48" cy="58" rx="26" ry="6" fill="none" stroke="#dfe3e8" stroke-width="2"/>
     <ellipse cx="48" cy="22" rx="36" ry="10" fill="none" style="stroke:var(--c)" stroke-width="7"/>
     <ellipse cx="48" cy="20" rx="36" ry="10" fill="none" stroke="#fff" stroke-width="1" opacity="35%"/>
   </svg>
@@ -381,7 +348,8 @@ main {
     { id: 'pressure', label: 'High Pressure', parts: false }
   ];
 
-  var CACHE = 'st-cache';
+  var CACHE = 'dgs-cache';
+  var SHELL = ['./', 'index.html', 'sounds.js', 'background.jpg', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
   var FLIGHT_MS = 600;
 
   var $ = function (id) { return document.getElementById(id); };
@@ -428,66 +396,12 @@ main {
     clipsEl.querySelectorAll('.clip').forEach(function (c) {
       c.classList.toggle('playing', !!on && src === 'sounds/' + c.getAttribute('data-file'));
     });
-    if (on && !raf) raf = requestAnimationFrame(tick);
   }
   function stopAudio() {
     audio.pause();
     try { audio.currentTime = 0; } catch (e) {}
     setPlaying(false);
   }
-  /* ---------- Progress bar: the part already played is a wavy line ---------- */
-  var raf = 0;
-  var reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function fmt(t) {
-    if (!isFinite(t) || t < 0) t = 0;
-    var m = Math.floor(t / 60), sec = Math.floor(t % 60);
-    return m + ':' + (sec < 10 ? '0' : '') + sec;
-  }
-  function drawProgress(c) {
-    var cv = c.querySelector('canvas');
-    var u = parseFloat(getComputedStyle(document.documentElement).fontSize) || 4;
-    var dpr = window.devicePixelRatio || 1;
-    var W = cv.clientWidth, H = cv.clientHeight;
-    if (!W || !H) return;
-    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
-      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-    }
-    var g = cv.getContext('2d');
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g.clearRect(0, 0, W, H);
-    var dur = audio.duration, cur = audio.currentTime;
-    var frac = dur && isFinite(dur) ? Math.min(1, cur / dur) : 0;
-    var amp = 1.5 * u, pad = 2 * u, mid = H / 2, x0 = pad, x1 = W - pad;
-    var xp = x0 + (x1 - x0) * frac;
-    var tone = getComputedStyle(c).getPropertyValue('--tone').trim() || '#f2a33a';
-    g.lineCap = 'round'; g.lineJoin = 'round';
-    g.strokeStyle = 'rgba(246,243,232,0.28)'; g.lineWidth = 1.2 * u;
-    g.beginPath(); g.moveTo(xp, mid); g.lineTo(x1, mid); g.stroke();
-    var phase = reduceMotion ? 0 : performance.now() / 250;
-    var wl = 8 * u;
-    g.strokeStyle = tone; g.lineWidth = 1.6 * u;
-    g.beginPath();
-    for (var x = x0; x <= xp; x += 2) {
-      var ramp = Math.min(1, (x - x0) / (3 * u));        // flat at the very start
-      var y = mid + amp * ramp * Math.sin((x - x0) / wl * 2 * Math.PI - phase);
-      if (x === x0) g.moveTo(x, y); else g.lineTo(x, y);
-    }
-    g.stroke();
-    g.fillStyle = '#f6f3e8';
-    var hw = 1.4 * u, hh = 6 * u;
-    g.beginPath();
-    if (g.roundRect) g.roundRect(xp - hw / 2, mid - hh / 2, hw, hh, hw / 2); else g.rect(xp - hw / 2, mid - hh / 2, hw, hh);
-    g.fill();
-    c.querySelector('.tcur').textContent = fmt(cur);
-    c.querySelector('.tlen').textContent = fmt(dur);
-  }
-  function tick() {
-    var c = clipsEl.querySelector('.clip.playing');
-    if (!c) { raf = 0; return; }
-    drawProgress(c);
-    raf = requestAnimationFrame(tick);
-  }
-
   audio.addEventListener('playing', function () { setPlaying(true); });
   audio.addEventListener('ended', function () { setPlaying(false); });
   audio.addEventListener('pause', function () { setPlaying(false); });
@@ -509,15 +423,7 @@ main {
     var items = itemsFor(current);
     if (!items.length) { clipsEl.appendChild(el('div', 'empty', 'No clips added yet.')); return; }
     items.forEach(function (it) {
-      var b = el('button', 'clip');
-      b.appendChild(el('span', 'name', it.name));
-      var prog = el('div', 'prog');
-      prog.appendChild(document.createElement('canvas'));
-      var times = el('div', 'times');
-      times.appendChild(el('span', 'tcur', '0:00'));
-      times.appendChild(el('span', 'tlen', '0:00'));
-      prog.appendChild(times);
-      b.appendChild(prog);
+      var b = el('button', 'clip', it.name);
       b.type = 'button';
       b.setAttribute('aria-pressed', 'false');
       b.setAttribute('data-file', it.file);
@@ -655,9 +561,9 @@ main {
   modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
 
-  /* ---------- Offline cache ---------- */
-  function clipFiles() {
-    var files = [];
+  /* ---------- Offline cache + update check ---------- */
+  function allFiles() {
+    var files = SHELL.slice();
     var S = window.SOUNDS || {};
     Object.keys(S).forEach(function (g) {
       Object.keys(S[g]).forEach(function (k) {
@@ -667,78 +573,57 @@ main {
     return files;
   }
 
-  /* ---------- Offline download prompt ---------- */
-  var dl = $('dl'), dlGo = $('dlGo'), dlLater = $('dlLater'), dlText = $('dlText'), dlBar = $('dlBar');
-  function getFlag() { try { return localStorage.getItem('st-offline'); } catch (e) { return null; } }
-  function setFlag(v) { try { localStorage.setItem('st-offline', v); } catch (e) {} }
-  function showDl(on) {
-    if (on) { dl.hidden = false; requestAnimationFrame(function () { dl.classList.add('open'); }); }
-    else { dl.classList.remove('open'); setTimeout(function () { dl.hidden = true; }, 300); }
-  }
-  function megabytes(n) { return Math.max(1, Math.round(n / 1048576)); }
-
-  function missingClips() {
-    if (!('caches' in window)) return Promise.resolve([]);
+  function precache(onlyMissing) {
+    if (!('caches' in window)) return Promise.resolve();
     return caches.open(CACHE).then(function (cache) {
-      return Promise.all(clipFiles().map(function (f) {
-        return cache.match(f).then(function (hit) { return hit ? null : f; });
-      })).then(function (list) { return list.filter(Boolean); });
-    });
-  }
-
-  function sizeOf(files) {
-    return Promise.all(files.map(function (f) {
-      return fetch(f, { method: 'HEAD' }).then(function (r) {
-        return r.ok ? Number(r.headers.get('content-length')) || 0 : 0;
-      }).catch(function () { return 0; });
-    })).then(function (sizes) { return sizes.reduce(function (a, b) { return a + b; }, 0); });
-  }
-
-  function downloadAll(files, onStep) {
-    return caches.open(CACHE).then(function (cache) {
-      var i = 0, done = 0, failed = 0;
-      function worker() {
-        if (i >= files.length) return Promise.resolve();
-        var f = files[i++];
-        return fetch(f, { cache: 'reload' }).then(function (r) {
-          if (!r.ok) throw new Error('bad');
-          return cache.put(f, r);
-        }).catch(function () { failed++; }).then(function () { onStep(++done, files.length); return worker(); });
-      }
-      return Promise.all([worker(), worker(), worker()]).then(function () { return failed; });
-    });
-  }
-
-  function offlinePrompt() {
-    if (getFlag() === 'skip') return;
-    missingClips().then(function (files) {
-      if (!files.length) return;
-      return sizeOf(files).then(function (bytes) {
-        var onCell = navigator.connection && navigator.connection.type === 'cellular';
-        dlText.textContent = 'Save all the clips on your phone so they play without a signal on the course. ' +
-          (bytes ? 'The download is about ' + megabytes(bytes) + ' MB. ' : 'It is a large download. ') +
-          'We recommend doing it on home Wi-Fi so it does not use your mobile data.' +
-          (onCell ? ' You appear to be on mobile data right now.' : '');
-        dlGo.onclick = function () {
-          dlGo.disabled = true; dlLater.disabled = true;
-          dlGo.textContent = 'Downloading...';
-          dlBar.hidden = false;
-          var bar = dlBar.firstElementChild;
-          downloadAll(files, function (n, total) { bar.style.width = (100 * n / total) + '%'; }).then(function (failed) {
-            dlGo.disabled = false; dlLater.disabled = false; dlGo.textContent = 'Download'; dlBar.hidden = true;
-            showDl(false);
-            toast(failed ? failed + ' clips did not download. Try again on Wi-Fi.' : 'Clips saved for offline use');
+      return Promise.all(allFiles().map(function (f) {
+        var have = onlyMissing ? cache.match(f) : Promise.resolve(null);
+        return have.then(function (hit) {
+          if (hit) return;
+          return fetch(f, { cache: 'reload' }).then(function (r) {
+            if (r.ok) return cache.put(f, r);
           });
+        }).catch(function () {});
+      }));
+    });
+  }
+
+  function getInstalled() { try { return localStorage.getItem('dgs-version'); } catch (e) { return null; } }
+  function setInstalled(v) { try { localStorage.setItem('dgs-version', v); } catch (e) {} }
+
+  function showVersion(v) { $('ver').textContent = 'Version ' + v; }
+
+  function checkUpdate() {
+    fetch('version.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (remote) {
+      var installed = getInstalled();
+      if (!installed) {
+        precache().then(function () { setInstalled(remote.version); showVersion(remote.version); });
+        return;
+      }
+      showVersion(installed);
+      if (installed !== remote.version) {
+        $('updateTitle').textContent = 'Update available: version ' + remote.version;
+        var ul = $('updateList');
+        ul.textContent = '';
+        (remote.changes || []).forEach(function (c) { ul.appendChild(el('li', null, c)); });
+        $('update').classList.add('show');
+        $('updateBtn').onclick = function () {
+          var b = $('updateBtn');
+          b.disabled = true; b.textContent = 'Updating...';
+          precache().then(function () { setInstalled(remote.version); location.reload(); });
         };
-        dlLater.onclick = function () { setFlag('skip'); showDl(false); };
-        showDl(true);
-      });
-    }).catch(function () {});
+      } else {
+        precache(true); // quietly fetch any newly added clips
+      }
+    }).catch(function () {
+      var v = getInstalled();
+      if (v) showVersion(v);
+    });
   }
 
   buildMenu();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
-  offlinePrompt();
+  checkUpdate();
 })();
 </script>
 </body>
