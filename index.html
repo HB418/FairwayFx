@@ -74,7 +74,7 @@ button:focus-visible { outline: medium solid var(--accent); outline-offset: 1rem
   letter-spacing: 1rem; color: var(--text);
   text-shadow: 0 1rem 0 #000, 0 2rem 4rem rgb(0 0 0 / 50%);
 }
-.top .line2 { display: flex; align-items: center; justify-content: center; gap: 4rem; }
+.top .line2 { display: flex; align-items: center; justify-content: flex-start; gap: 2rem; padding-right: 14rem; }
 .top img { width: 20rem; height: 20rem; flex: none; }
 .top p {
   margin: 0; min-width: 0; font-size: 4rem; line-height: 140%; font-weight: 600; text-transform: uppercase;
@@ -235,6 +235,61 @@ main {
 .bar[hidden] { display: none; }
 .actions.two { grid-template-columns: 1fr 1fr; }
 
+/* Menu button (top right of the header) and the extra pages */
+.top { position: relative; }
+.menu-btn {
+  position: absolute; top: calc(env(safe-area-inset-top) + 19rem); right: 3rem;
+  width: 10rem; height: 10rem; padding: 0;
+  display: flex; align-items: center; justify-content: center; background: none; border: 0;
+}
+.menu-btn svg { display: block; width: 70%; height: 70%; stroke: var(--text); }
+@media (max-height: 34em) { .menu-btn { top: calc(env(safe-area-inset-top) + 2rem); } }
+.menu-list { display: flex; flex-direction: column; gap: 3rem; }
+.menu-list .clip { justify-content: flex-start; }
+/* The menu grows out of the hamburger button instead of sliding up from the bottom */
+#menuModal { align-items: flex-start; justify-content: flex-end; }
+#menuModal .sheet {
+  width: 70rem; max-width: none; gap: 4rem; padding: 5rem;
+  margin: calc(env(safe-area-inset-top) + 31rem) 3rem 0 0;
+  border: thin solid var(--line); border-radius: 6rem;
+  transform: scale(10%); opacity: 0; transform-origin: calc(100% - 5rem) -6rem;
+  transition: transform 250ms ease-out, opacity 200ms;
+}
+#menuModal.open .sheet { transform: none; opacity: 100%; }
+#menuModal .sheet-head { display: none; }
+/* App Info popup: centered, fades and grows in */
+#infoModal { align-items: center; justify-content: center; padding: 0 6rem; }
+#infoModal .sheet {
+  width: 100%; max-width: 80rem; border: thin solid var(--line); border-radius: 6rem;
+  transform: scale(90%); opacity: 0;
+  transition: transform 250ms ease-out, opacity 200ms;
+}
+#infoModal.open .sheet { transform: none; opacity: 100%; }
+#infoModal .sheet { align-items: center; text-align: center; gap: 3rem; padding: 7rem 6rem; }
+#infoModal h2 { margin: 0 0 2rem; font-size: 8rem; font-weight: 800; }
+#infoModal .info-name { margin: 0; font-size: 5rem; font-weight: 700; }
+#infoModal .info-ver { margin: 0 0 4rem; font-size: 4rem; color: var(--muted); }
+#infoModal .btn { min-width: 32rem; min-height: 13rem; font-size: 3rem; }
+.page {
+  position: fixed; inset: 0; z-index: 12;
+  display: flex; flex-direction: column;
+  background: var(--sheet);
+}
+.page[hidden] { display: none; }
+.page-head {
+  flex: none; display: flex; align-items: center; gap: 4rem;
+  padding: calc(env(safe-area-inset-top) + 4rem) 5rem 3rem;
+  background: #254001; border-bottom: 1rem solid #0f1f00;
+}
+.page-head h2 { margin: 0; font-size: 7rem; font-weight: 800; }
+.page-head .btn { min-height: 12rem; padding: 0 6rem; }
+.page-body {
+  flex: 1; min-height: 0; overflow-y: auto;
+  width: 100%; max-width: 100rem; margin: 0 auto;
+  padding: 6rem 6rem calc(env(safe-area-inset-bottom) + 6rem);
+  display: flex; flex-direction: column; gap: 5rem;
+}
+
 .toast {
   position: fixed; z-index: 20; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 6rem);
   transform: translate(-50%, 5rem); opacity: 0; pointer-events: none;
@@ -263,6 +318,9 @@ main {
 </svg>
 
 <header class="top">
+  <button class="menu-btn" id="menuBtn" type="button" aria-label="Menu"><svg viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke-width="3" stroke-linecap="round">
+      <path d="M3 8H37"/><path d="M3 16H37"/><path d="M3 24H37"/><path d="M3 32H37"/>
+    </svg></button>
   <h1>Screamin' Chainz</h1>
   <div class="line2">
     <img src="logo.jpg" alt="" width="360" height="360">
@@ -305,6 +363,43 @@ main {
     </div>
   </div>
 </div>
+
+<div class="modal" id="menuModal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
+    <div class="sheet-head">
+      <h2 id="menuTitle">Menu</h2>
+      <button class="x" id="menuX" type="button" aria-label="Close"></button>
+    </div>
+    <div class="menu-list">
+      <button class="clip" type="button" data-page="infoModal"><span class="name">App Info</span></button>
+      <button class="clip" type="button" data-page="pageAbout"><span class="name">About Me</span></button>
+      <button class="clip" type="button" data-page="pageStory"><span class="name">The Story</span></button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="infoModal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
+    <h2 id="infoTitle">App Info</h2>
+    <p class="info-name">Screamin' Chainz</p>
+    <p class="info-ver">Version 1.01</p>
+    <button class="btn play" id="infoClose" type="button">Close</button>
+  </div>
+</div>
+
+<section class="page" id="pageAbout" hidden>
+  <div class="page-head"><button class="btn close" type="button" data-back>Back</button><h2>About Me</h2></div>
+  <div class="page-body">
+    <p class="dl-text">Coming soon.</p>
+  </div>
+</section>
+
+<section class="page" id="pageStory" hidden>
+  <div class="page-head"><button class="btn close" type="button" data-back>Back</button><h2>The Story</h2></div>
+  <div class="page-body">
+    <p class="dl-text">Coming soon.</p>
+  </div>
+</section>
 
 <div class="toast" id="toast" role="status"></div>
 
@@ -735,6 +830,29 @@ main {
       });
     }).catch(function () {});
   }
+
+  /* ---------- Hamburger menu and extra pages ---------- */
+  var menuModal = $('menuModal');
+  function showModal(m, on) {
+    if (on) { m.hidden = false; requestAnimationFrame(function () { requestAnimationFrame(function () { m.classList.add('open'); }); }); }
+    else { m.classList.remove('open'); setTimeout(function () { m.hidden = true; }, 300); }
+  }
+  $('menuBtn').addEventListener('click', function () { showModal(menuModal, true); });
+  $('menuX').addEventListener('click', function () { showModal(menuModal, false); });
+  var infoModal = $('infoModal');
+  $('infoClose').addEventListener('click', function () { showModal(infoModal, false); });
+  infoModal.addEventListener('click', function (e) { if (e.target === infoModal) showModal(infoModal, false); });
+  menuModal.addEventListener('click', function (e) { if (e.target === menuModal) showModal(menuModal, false); });
+  document.querySelectorAll('[data-page]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      showModal(menuModal, false);
+      var target = $(b.getAttribute('data-page'));
+      if (target.classList.contains('modal')) showModal(target, true); else target.hidden = false;
+    });
+  });
+  document.querySelectorAll('[data-back]').forEach(function (b) {
+    b.addEventListener('click', function () { b.closest('.page').hidden = true; showModal(menuModal, true); });
+  });
 
   buildMenu();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
