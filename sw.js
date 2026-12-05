@@ -18,7 +18,6 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
-  if (url.pathname.endsWith('/version.json')) return;   // always live, never cached
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const isSound = url.pathname.indexOf('/sounds/') !== -1;
