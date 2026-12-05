@@ -265,10 +265,14 @@ main {
   transition: transform 250ms ease-out, opacity 200ms;
 }
 #infoModal.open .sheet { transform: none; opacity: 100%; }
-#infoModal .sheet { align-items: center; text-align: center; gap: 3rem; padding: 7rem 6rem; }
+#infoModal .sheet { position: relative; align-items: center; text-align: center; gap: 3rem; padding: 7rem 6rem; }
+#infoModal .x { position: absolute; top: 4rem; right: 4rem; width: 11rem; height: 11rem; }
+#infoModal .x::before, #infoModal .x::after { width: 5rem; }
 #infoModal h2 { margin: 0 0 2rem; font-size: 8rem; font-weight: 800; }
 #infoModal .info-name { margin: 0; font-size: 5rem; font-weight: 700; }
-#infoModal .info-ver { margin: 0 0 2rem; font-size: 4rem; color: var(--muted); }
+#infoModal .info-ver { margin: 0; font-size: 4rem; color: var(--muted); }
+#infoModal .info-new { margin: 0; font-size: 4rem; font-weight: 700; color: var(--accent); }
+#infoModal .info-new[hidden] { display: none; }
 #infoModal .info-dl { margin: 0; font-size: 3rem; color: var(--muted); }
 #infoModal .info-actions { width: 100%; display: flex; justify-content: center; gap: 3rem; }
 #infoModal .btn { flex: 1 1 0; max-width: 36rem; min-width: 0; min-height: 12rem; padding: 0 2rem; font-size: 3rem; }
@@ -296,7 +300,7 @@ main {
 /* Offline ticker, just under the header */
 .ticker { flex: none; overflow: hidden; white-space: nowrap; background: rgb(0 0 0 / 55%); padding: 2rem 0; }
 .ticker[hidden] { display: none; }
-.ticker span { display: inline-block; padding-left: 100%; font-size: 3rem; font-weight: 600; color: var(--text); animation: ticker 18s linear infinite; }
+.ticker span { display: inline-block; padding-left: 100%; font-size: 4rem; font-weight: 600; color: var(--text); animation: ticker 18s linear infinite; }
 @keyframes ticker { to { transform: translateX(-100%); } }
 @media (prefers-reduced-motion: reduce) {
   .ticker { white-space: normal; text-align: center; }
@@ -384,14 +388,16 @@ main {
 
 <div class="modal" id="infoModal" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
+    <button class="x" id="infoX" type="button" aria-label="Close"></button>
     <h2 id="infoTitle">App Info</h2>
     <p class="info-name">Screamin' Chainz</p>
-    <p class="info-ver">Version 1.01</p>
+    <p class="info-ver" id="infoVer"></p>
+    <p class="info-new" id="infoNew" hidden></p>
     <p class="info-dl" id="infoDl"></p>
     <div class="bar" id="infoBar" hidden><span></span></div>
     <div class="info-actions">
-      <button class="btn play" id="infoGet" type="button" hidden>Download clips</button>
-      <button class="btn close" id="infoClose" type="button">Close</button>
+      <button class="btn close" id="infoGet" type="button" hidden>Download clips</button>
+      <button class="btn play" id="infoUpdate" type="button" disabled>Update</button>
     </div>
   </div>
 </div>
@@ -486,6 +492,7 @@ main {
   ];
 
   var CACHE = 'st-cache';
+  var APP_VERSION = '1.01';   // set by make-version.js
   var FLIGHT_MS = 600;
 
   var $ = function (id) { return document.getElementById(id); };
@@ -789,30 +796,62 @@ main {
     })).then(function (sizes) { return sizes.reduce(function (a, b) { return a + b; }, 0); });
   }
 
-  function downloadAll(files, onStep) {
+  function downloadAll(files, onStep, failedOut) {
     return caches.open(CACHE).then(function (cache) {
       var i = 0, done = 0, failed = 0;
       function worker() {
         if (i >= files.length) return Promise.resolve();
         var f = files[i++];
-        return fetch(f, { cache: 'reload' }).then(function (r) {
+        // Drop any old copy first, otherwise the service worker would hand it back.
+        return cache.delete(f).then(function () {
+          return fetch(f, { cache: 'reload' });
+        }).then(function (r) {
           if (!r.ok) throw new Error('bad');
           return cache.put(f, r);
-        }).catch(function () { failed++; }).then(function () { onStep(++done, files.length); return worker(); });
+        }).catch(function () { failed++; if (failedOut) failedOut.push(f); })
+          .then(function () { onStep(++done, files.length); return worker(); });
       }
       return Promise.all([worker(), worker(), worker()]).then(function () { return failed; });
     });
   }
 
-  var ticker = $('ticker'), tickerBtn = $('tickerToggle'), infoDl = $('infoDl'), infoBar = $('infoBar'), infoGet = $('infoGet');
-  var missing = [], missingBytes = 0, checked = false, sizeKnown = false, downloading = false;
+  /* ---------- Versions: what this phone has vs what the site has ---------- */
+  var ticker = $('ticker'), tickerBtn = $('tickerToggle'), infoDl = $('infoDl'), infoBar = $('infoBar');
+  var infoGet = $('infoGet'), infoUpdate = $('infoUpdate'), infoVer = $('infoVer'), infoNew = $('infoNew');
+  var missing = [], missingBytes = 0, checked = false, sizeKnown = false, busy = false;
+  var latest = null;   // version.json from the site, or null if it could not be read
+  var OFFLINE_MSG = 'To play clips offline, download them from the link in App Info';
+
+  function loadInst() { try { return JSON.parse(localStorage.getItem('st-installed')) || {}; } catch (e) { return {}; } }
+  function saveInst(o) { try { localStorage.setItem('st-installed', JSON.stringify(o)); } catch (e) {} }
+  function relSound(req) {
+    var p = decodeURIComponent(new URL(req.url).pathname);
+    var i = p.indexOf('/sounds/');
+    return i < 0 ? null : p.substring(i + 1);
+  }
+  function fetchLatest() {
+    return fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('bad');
+      return r.json();
+    });
+  }
+  function updateAvailable() { return !!latest && loadInst().version !== latest.version; }
   function tickerHidden() { try { return localStorage.getItem('st-ticker') === 'hide'; } catch (e) { return false; } }
+
   function renderOffline() {
     var need = checked && missing.length > 0;
-    ticker.hidden = !need || tickerHidden();
+    var upd = updateAvailable();
+    var msg = upd ? 'Update available: version ' + latest.version + '. Open App Info to update.' : OFFLINE_MSG;
+    if (ticker.firstElementChild.textContent !== msg) ticker.firstElementChild.textContent = msg;
+    ticker.hidden = !(upd || (need && !tickerHidden()));
     tickerBtn.hidden = !need;
     tickerBtn.firstElementChild.textContent = tickerHidden() ? 'Show Ticker' : 'Hide Ticker';
-    if (downloading) return;
+    var inst = loadInst();
+    infoVer.textContent = 'Your version: ' + (inst.version || (latest ? 'older' : APP_VERSION));
+    infoNew.hidden = !upd;
+    if (upd) infoNew.textContent = 'Available: ' + latest.version;
+    infoUpdate.disabled = !upd || busy;
+    if (busy) return;
     if (!checked) infoDl.textContent = 'Checking clips...';
     else if (!need) infoDl.textContent = 'All clips are saved on this phone.';
     else if (!sizeKnown) infoDl.textContent = 'Download size: calculating...';
@@ -829,18 +868,100 @@ main {
       return sizeOf(files).then(function (b) { missingBytes = b; sizeKnown = true; renderOffline(); });
     }).catch(function () { checked = true; renderOffline(); });
   }
+  function checkVersion() {
+    return fetchLatest().then(function (l) {
+      latest = l;
+      if (loadInst().version || !('caches' in window)) { renderOffline(); return; }
+      // No record on this phone: a fresh install just records the latest version.
+      // A phone that already has clips saved counts as out of date, so Update refreshes them once.
+      return caches.open(CACHE).then(function (cache) { return cache.keys(); }).then(function (reqs) {
+        var has = reqs.some(function (r) { return relSound(r); });
+        if (!has) saveInst({ version: l.version, app: l.app || {}, files: {} });
+        renderOffline();
+      });
+    }).catch(function () { latest = null; renderOffline(); });
+  }
+
+  // Remember the version of each clip that was just downloaded.
+  function recordClips(done) {
+    if (!latest || !done.length) return;
+    var inst = loadInst(), files = inst.files || {}, wanted = latest.files || {};
+    done.forEach(function (f) { if (wanted[f]) files[f] = wanted[f]; });
+    inst.files = files;
+    saveInst(inst);
+  }
+
   infoGet.addEventListener('click', function () {
-    if (downloading || !missing.length) return;
-    downloading = true; infoGet.disabled = true;
+    if (busy || !missing.length) return;
+    busy = true; infoGet.disabled = true; infoUpdate.disabled = true;
     infoDl.textContent = 'Downloading...';
     infoBar.hidden = false;
-    var bar = infoBar.firstElementChild;
-    downloadAll(missing, function (n, total) { bar.style.width = (100 * n / total) + '%'; }).then(function (failed) {
-      downloading = false; infoGet.disabled = false; infoBar.hidden = true; bar.style.width = '0';
+    var bar = infoBar.firstElementChild, failedList = [], wanted = missing.slice();
+    downloadAll(wanted, function (n, total) { bar.style.width = (100 * n / total) + '%'; }, failedList).then(function (failed) {
+      recordClips(wanted.filter(function (f) { return failedList.indexOf(f) < 0; }));
+      busy = false; infoGet.disabled = false; infoBar.hidden = true; bar.style.width = '0';
       toast(failed ? failed + ' clips did not download. Try again on Wi-Fi.' : 'Clips saved for offline use');
       return checkOffline();
     });
   });
+
+  infoUpdate.addEventListener('click', function () {
+    if (busy || !updateAvailable()) return;
+    busy = true; infoUpdate.disabled = true; infoGet.disabled = true;
+    infoDl.textContent = 'Updating...';
+    infoBar.hidden = false;
+    var bar = infoBar.firstElementChild;
+    fetchLatest().then(function (l) {
+      latest = l;
+      var inst = loadInst(), instFiles = inst.files || {}, instApp = inst.app || {};
+      return caches.open(CACHE).then(function (cache) {
+        return cache.keys().then(function (reqs) {
+          var cached = {};
+          reqs.forEach(function (r) { var rel = relSound(r); if (rel) cached[rel] = r; });
+          var haveClips = Object.keys(cached).length > 0;
+          var wanted = l.files || {}, app = l.app || {};
+          var toGet = [], toDel = [], appGet = [];
+          Object.keys(wanted).forEach(function (f) {
+            if (cached[f]) { if (instFiles[f] !== wanted[f]) toGet.push(f); }
+            else if (haveClips) toGet.push(f);
+          });
+          Object.keys(cached).forEach(function (f) { if (!wanted[f]) toDel.push(cached[f]); });
+          Object.keys(app).forEach(function (f) { if (instApp[f] !== app[f]) appGet.push(f); });
+          var total = Math.max(1, toGet.length + appGet.length), step = 0;
+          function onStep() { bar.style.width = (100 * (++step) / total) + '%'; }
+          return Promise.all(toDel.map(function (r) { return cache.delete(r); })).then(function () {
+            return Promise.all(appGet.map(function (f) {
+              return fetch(f, { cache: 'reload' }).then(function (r) { if (r.ok) return cache.put(f, r); })
+                .catch(function () {}).then(onStep);
+            }));
+          }).then(function () {
+            var failedList = [];
+            return downloadAll(toGet, onStep, failedList).then(function () {
+              var files = {};
+              Object.keys(wanted).forEach(function (f) {
+                if (cached[f] && instFiles[f] === wanted[f]) files[f] = wanted[f];
+                else if (toGet.indexOf(f) >= 0 && failedList.indexOf(f) < 0) files[f] = wanted[f];
+              });
+              saveInst({ version: failedList.length ? (inst.version || '') : l.version, app: app, files: files });
+              busy = false; infoBar.hidden = true; bar.style.width = '0';
+              if (failedList.length) {
+                toast(failedList.length + ' clips did not update. Tap Update to retry.');
+              } else {
+                toast('Updated to version ' + l.version);
+                if (appGet.length) setTimeout(function () { location.reload(); }, 1200);
+              }
+              return checkOffline();
+            });
+          });
+        });
+      });
+    }).catch(function () {
+      busy = false; infoBar.hidden = true;
+      toast("Couldn't reach the site. Try again.");
+      renderOffline();
+    });
+  });
+
   tickerBtn.addEventListener('click', function () {
     try { localStorage.setItem('st-ticker', tickerHidden() ? 'show' : 'hide'); } catch (e) {}
     renderOffline();
@@ -856,7 +977,7 @@ main {
   $('menuBtn').addEventListener('click', function () { showModal(menuModal, true); });
   $('menuX').addEventListener('click', function () { showModal(menuModal, false); });
   var infoModal = $('infoModal');
-  $('infoClose').addEventListener('click', function () { showModal(infoModal, false); });
+  $('infoX').addEventListener('click', function () { showModal(infoModal, false); });
   infoModal.addEventListener('click', function (e) { if (e.target === infoModal) showModal(infoModal, false); });
   menuModal.addEventListener('click', function (e) { if (e.target === menuModal) showModal(menuModal, false); });
   document.querySelectorAll('[data-page]').forEach(function (b) {
@@ -873,6 +994,7 @@ main {
   buildMenu();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
   checkOffline();
+  checkVersion();
 })();
 </script>
 </body>
