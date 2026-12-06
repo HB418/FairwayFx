@@ -309,6 +309,16 @@ main {
 
 .story-video { display: block; flex: none; align-self: center; width: 56rem; max-width: 100%; aspect-ratio: 9 / 16; border: 0; border-radius: 4rem; background: #000; }
 .story-link { align-self: center; color: var(--muted); font-size: 3rem; text-decoration: underline; }
+.about-fig { flex: none; align-self: center; width: 60rem; max-width: 100%; margin: 0; display: flex; flex-direction: column; gap: 2rem; }
+#pageAbout, #pageStory { background: #125a8c; }
+#pageAbout .page-head, #pageStory .page-head { background: #1a74b2; border-bottom-color: #0b3a5c; }
+#pageAbout .page-head .btn.close, #pageStory .page-head .btn.close { color: #fff; border-color: rgb(255 255 255 / 60%); }
+#pageStory .story-link { color: #fff; }
+.about-photo { display: block; width: 100%; height: auto; border-radius: 4rem; }
+.about-text { margin: 0; font-size: 112%; line-height: 140%; }
+.about-join { flex: none; align-self: center; display: flex; align-items: center; justify-content: center; gap: 1rem; padding: 0 8rem; text-decoration: none; }
+.about-join.btn.play { background: #fff; color: #0b0b0b; border: medium solid var(--accent); box-shadow: none; }
+.about-join span { color: #1a74b2; }
 .story-tag { margin: 0; align-self: center; padding: 2rem 6rem; border-radius: 100vmax; background: #fff; font-size: 4rem; font-weight: 800; color: #0b0b0b; }
 .story-tag span + span { color: #1a74b2; }
 
@@ -410,7 +420,12 @@ main {
 <section class="page" id="pageAbout" hidden>
   <div class="page-head"><button class="btn close" type="button" data-back>Back</button><h2>About Me</h2></div>
   <div class="page-body">
-    <p class="dl-text">Coming soon.</p>
+    <figure class="about-fig">
+      <img class="about-photo" src="heath.jpg" alt="Heath Bennett at golden hour" width="560" height="700">
+    </figure>
+    <p class="about-text">I'm Heath, a father of two who enjoys coding, working with AI, and creating AI hybrid music. Away from the keyboard, you'll find me cooking over live fire on my offset and barrel smokers.</p>
+    <p class="about-text">Disc golf is my newest love. I'm a founding member of the Stokely Flock, a group of people who all enjoy playing. We talk about the game and plenty of other things, and it's free to join.</p>
+    <a class="btn play about-join" href="https://scottstokely.net/discord" target="_blank" rel="noopener">Join <span>the Flock</span> on Discord</a>
   </div>
 </section>
 
@@ -503,7 +518,7 @@ main {
   ];
 
   var CACHE = 'st-cache';
-  var APP_VERSION = '1.02';   // set by make-version.js
+  var APP_VERSION = '1.03';   // set by make-version.js
   var FLIGHT_MS = 600;
 
   var $ = function (id) { return document.getElementById(id); };
