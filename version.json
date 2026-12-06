@@ -1,13 +1,13 @@
 {
- "version": "1.01",
- "sig": "2826f0a7d5d4",
+ "version": "1.02",
+ "sig": "2324c016e416",
  "app": {
   "background.jpg": "e6791716162f",
   "concrete.jpg": "ab91971f2b42",
   "icon-192.png": "64a81a06a930",
   "icon-512.png": "e0fe2b6269f5",
   "icon.svg": "1b8a871d03b8",
-  "index.html": "e5b4fb8c2cf4",
+  "index.html": "ea38f702e328",
   "logo.jpg": "825a05d8ebf3",
   "luckiest-guy.woff2": "f3dff7c50e1a",
   "manifest.webmanifest": "2735a7ac7256",

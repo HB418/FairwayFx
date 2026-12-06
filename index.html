@@ -307,6 +307,11 @@ main {
   .ticker span { padding: 0 4rem; animation: none; }
 }
 
+.story-video { display: block; flex: none; align-self: center; width: 56rem; max-width: 100%; aspect-ratio: 9 / 16; border: 0; border-radius: 4rem; background: #000; }
+.story-link { align-self: center; color: var(--muted); font-size: 3rem; text-decoration: underline; }
+.story-tag { margin: 0; align-self: center; padding: 2rem 6rem; border-radius: 100vmax; background: #fff; font-size: 4rem; font-weight: 800; color: #0b0b0b; }
+.story-tag span + span { color: #1a74b2; }
+
 .toast {
   position: fixed; z-index: 20; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 6rem);
   transform: translate(-50%, 5rem); opacity: 0; pointer-events: none;
@@ -412,7 +417,13 @@ main {
 <section class="page" id="pageStory" hidden>
   <div class="page-head"><button class="btn close" type="button" data-back>Back</button><h2>The Story</h2></div>
   <div class="page-body">
-    <p class="dl-text">Coming soon.</p>
+    <iframe class="story-video" title="The video that started it" loading="lazy" allowfullscreen
+      allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+      src="https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2Freel%2F2309861289858391&amp;show_text=false"></iframe>
+    <a class="story-link" href="https://www.facebook.com/reel/2309861289858391" target="_blank" rel="noopener">Watch on Facebook</a>
+    <p class="dl-text">This video is where it started. When I saw it, it gave me the idea to create Screamin' Chainz.</p>
+    <p class="dl-text">I wanted to give players of casual rounds a long list of sound effects that both taunt and motivate their friends and family. Razz a buddy over hitting a tree, or hype someone up on the tee. There's a clip for it.</p>
+    <p class="story-tag"><span>#Flock</span><span>Ambassador</span></p>
   </div>
 </section>
 
@@ -492,7 +503,7 @@ main {
   ];
 
   var CACHE = 'st-cache';
-  var APP_VERSION = '1.01';   // set by make-version.js
+  var APP_VERSION = '1.02';   // set by make-version.js
   var FLIGHT_MS = 600;
 
   var $ = function (id) { return document.getElementById(id); };
